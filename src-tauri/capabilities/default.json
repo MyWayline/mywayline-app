@@ -14,9 +14,17 @@
             "allow": [
                 {
                     "url": "http://api.mywayline.com/**"
-                }
+                },
+                { "url": "https://photon.komoot.io/**" }
             ]
         },
-        "os:default"
+        "os:default",
+        "google-calendar-auth:default",
+        "websocket:default",
+        "geolocation:default",
+        "geolocation:allow-check-permissions",
+        "geolocation:allow-request-permissions",
+        "geolocation:allow-get-current-position",
+        "geolocation:allow-watch-position"
     ]
 }

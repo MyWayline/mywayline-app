@@ -149,7 +149,7 @@
     };
 </script>
 
-<div class="bg-bg-secondary h-full flex flex-col overflow-hidden" data-safe-area="bleed">
+<div class="bg-bg-secondary relative h-full flex flex-col overflow-hidden">
     <Button.Base>
         {#snippet child({ props })}
             <button

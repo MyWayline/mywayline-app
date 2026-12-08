@@ -4,16 +4,9 @@
 
     let darkMode = $state(false);
 
-    let res2 = $state();
     const toggleTheme = () => {
         darkMode = !darkMode;
         document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
-    };
-
-    const auth = async () => {
-        let res = await googleAuthService.linkGoogleCalendarOnly();
-        res2 = res.res?.accessToken + ' ||||| ' + res.res?.refreshToken;
-        console.log(res);
     };
 </script>
 
@@ -37,12 +30,4 @@
     >
         Home
     </button>
-
-    <button
-        class="rounded-lg bg-secondary px-4 py-2 text-secondary-foreground"
-        onclick={() => auth()}
-    >
-        Login
-    </button>
-    <p>{res2}</p>
 </div>

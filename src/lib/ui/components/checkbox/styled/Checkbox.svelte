@@ -33,7 +33,7 @@
         <button
             {...props}
             class={cn(
-                'relative flex items-center justify-center border shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+                'relative  appearance-none items-center justify-center border shrink-0 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
                 variants[variant],
                 sizes[size],
                 className,

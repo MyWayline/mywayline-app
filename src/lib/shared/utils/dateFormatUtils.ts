@@ -9,6 +9,8 @@ export enum DateFormat {
     TIME = 'p',
     DATE_TIME = 'Pp',
     MONTH = 'MMMM',
+    DAY_NUMBER = 'dd',
+    MONTH_NUMBER = 'MM',
     MONTH_YEAR = 'MMMM yyyy',
     WEEKDAY = 'EEEE',
     WEEKDAY_INITIAL = 'EEEEE',

@@ -1,14 +1,33 @@
+<!-- src/routes/+layout.svelte -->
 <script lang="ts">
+    import { Ssgoi, SsgoiLayoutBoundary } from '@ssgoi/svelte';
     import '../app.css';
+    import { ssgoiConfig } from '#lib/config/ssgio-config.ts';
+    import { page } from '$app/state';
+    import { onNavigate } from '$app/navigation';
 
     let { children } = $props();
+
+    const framework = {
+        getRoute: () => ({ pathname: page.url.pathname }),
+        onNavigate,
+    };
 </script>
 
 <div class="app-shell">
-    {@render children()}
+    <div class="safe-viewport">
+        <Ssgoi config={ssgoiConfig} {framework}>
+            <SsgoiLayoutBoundary class="h-full w-full">
+                {@render children()}
+            </SsgoiLayoutBoundary>
+        </Ssgoi>
+    </div>
 </div>
 
 <style>
+    :global(*) {
+        box-sizing: border-box;
+    }
     :global(html),
     :global(body) {
         width: 100%;
@@ -20,31 +39,19 @@
 
     .app-shell {
         width: 100%;
-        height: 100%;
-        min-width: 0;
-        min-height: 0;
+        height: 100dvh;
         overflow: hidden;
-
         padding-top: env(safe-area-inset-top, 0px);
         padding-right: env(safe-area-inset-right, 0px);
         padding-bottom: env(safe-area-inset-bottom, 0px);
         padding-left: env(safe-area-inset-left, 0px);
     }
 
-    :global(.touch-target-safe) {
+    .safe-viewport {
         position: relative;
-    }
-
-    :global(.touch-target-safe::before) {
-        content: '';
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
-        min-width: 48px;
-        min-height: 48px;
+        z-index: 0;
         width: 100%;
         height: 100%;
-        z-index: 0;
+        overflow: hidden;
     }
 </style>

@@ -25,6 +25,7 @@
 
     const wrapperVariants = {
         ghost: 'border-b-2 border-border bg-transparent rounded-none focus-within:border-focus transition-colors',
+        none: 'bg-transparent rounded-none focus-within:border-focus transition-colors',
         primary:
             'border border-border rounded-lg bg-input focus-within:ring-2 focus-within:ring-focus focus-within:border-transparent',
         secondary:

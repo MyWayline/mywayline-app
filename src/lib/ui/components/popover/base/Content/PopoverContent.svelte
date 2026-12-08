@@ -1,9 +1,8 @@
 <script lang="ts">
-    import { getContext, type Snippet, onDestroy } from 'svelte';
+    import { getContext } from 'svelte';
     import * as FloatingMenu from '../../../floatingmenu/index.js';
-    import type { PopoverState } from '../../index.ts';
+    import type { PopoverContentProps, PopoverState } from '../../index.ts';
     import { mergeProps } from '../../../../utils/merge-props.ts';
-    import type { HTMLAttributes } from 'svelte/elements';
     import { focusUtils } from '../../../../utils/focus.ts';
     import { preventScroll } from '../../../../utils/preventOusideInteraction.ts';
 
@@ -21,16 +20,7 @@
         enableFocusTrap = true,
         preventScroll: shouldPreventScroll = false,
         ...rest
-    }: {
-        children?: Snippet<[]>;
-        child?: Snippet<[{ props: Record<string, unknown> }]>;
-        ref?: HTMLDivElement;
-        ignoreOutsideClick?: boolean;
-        ignoreEscape?: boolean;
-        enableFocusTrap?: boolean;
-        preventScroll?: boolean;
-    } & FloatingMenu.FloatingMenuContentProps &
-        HTMLAttributes<HTMLDivElement> = $props();
+    }: PopoverContentProps = $props();
 
     let state = getContext<PopoverState>('POPOVER_ROOT');
 

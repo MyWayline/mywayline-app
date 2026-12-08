@@ -43,7 +43,12 @@ export const userStore = {
             return false;
         }
         const data = userDetailsRes.data;
-        userData = { username: data.username as string, email: data.email as string };
+        userData = {
+            username: data.username as string,
+            email: data.email as string,
+            isGoogleLinked: data.calendarConnectionProviders.includes('GOOGLE'),
+        };
+        console.log(userData);
         isLoggedIn = true;
         return true;
     },

@@ -30,12 +30,49 @@
         return () => observer.disconnect();
     });
 
+    let safeInsets = $state({
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+    });
+
+    $effect(() => {
+        const styles = getComputedStyle(document.documentElement);
+
+        // Get safe area insets so it doesnt go out at top/bottom bar
+        safeInsets = {
+            top: parseFloat(styles.getPropertyValue('--safe-top')) || 0,
+            right: parseFloat(styles.getPropertyValue('--safe-right')) || 0,
+            bottom: parseFloat(styles.getPropertyValue('--safe-bottom')) || 0,
+            left: parseFloat(styles.getPropertyValue('--safe-left')) || 0,
+        };
+    });
+
+    $effect(() => {
+        if (!baseState.anchor || !baseState.content) return;
+
+        const observer = new ResizeObserver(() => {
+            baseState.update();
+        });
+
+        observer.observe(baseState.anchor);
+        observer.observe(baseState.content);
+
+        return () => observer.disconnect();
+    });
+
     const coords = $derived.by(() => {
         baseState.version;
         const sy = scrollY.current ?? 0;
         const sx = scrollX.current ?? 0;
         const vh = innerHeight.current ?? 0;
         const vw = innerWidth.current ?? 0;
+
+        const minTop = safeInsets.top + padding;
+        const maxBottom = vh - safeInsets.bottom - padding;
+        const minLeft = safeInsets.left + padding;
+        const maxRight = vw - safeInsets.right - padding;
 
         if (!baseState.anchor || !baseState.content || vh === 0) {
             return { top: 0, left: 0, maxHeight: 'none', visibility: 'hidden' as const };
@@ -45,23 +82,23 @@
         const contentRect = baseState.content.getBoundingClientRect();
 
         let finalSide = side;
-        let finalAlign = align;
+        const finalAlign = align;
 
         // Flipping if space it not available
-        if (side === 'top' && anchor.top - offset - contentRect.height < padding) {
+        if (side === 'top' && anchor.top - offset - contentRect.height < minTop) {
             finalSide = 'bottom';
         } else if (
             side === 'bottom' &&
-            anchor.bottom + offset + contentRect.height > vh - padding
+            anchor.bottom + offset + contentRect.height > maxBottom
         ) {
             finalSide = 'top';
         }
 
-        if (side === 'left' && anchor.left - offset - contentRect.width < padding) {
+        if (side === 'left' && anchor.left - offset - contentRect.width < minLeft) {
             finalSide = 'right';
         } else if (
             side === 'right' &&
-            anchor.right + offset + contentRect.width > vw - padding
+            anchor.right + offset + contentRect.width > maxRight
         ) {
             finalSide = 'left';
         }
@@ -95,21 +132,26 @@
         }
 
         // Max height calculation to know when to add a scrollbar
-        let availableHeight = vh - padding * 2;
-        if (finalSide === 'bottom')
-            availableHeight = vh - anchor.bottom - offset - padding;
-        if (finalSide === 'top') availableHeight = anchor.top - offset - padding;
+        let availableHeight = maxBottom - minTop;
+
+        if (finalSide === 'bottom') {
+            availableHeight = maxBottom - anchor.bottom - offset;
+        }
+
+        if (finalSide === 'top') {
+            availableHeight = anchor.top - offset - minTop;
+        }
 
         // Clamping & Strategy
         if (fitViewport) {
-            // Clamping for fixed strategy -> prevent bleeding off edges
-            left = Math.max(padding, Math.min(left, vw - contentRect.width - padding));
-            top = Math.max(padding, Math.min(top, vh - contentRect.height - padding));
-        } else {
-            // We still clamp horizontally so it doesn't cause page horizontal scroll
-            left = Math.max(padding, Math.min(left, vw - contentRect.width - padding));
+            left = Math.max(minLeft, Math.min(left, maxRight - contentRect.width));
 
-            // Convert to Document coordinates
+            top = Math.max(minTop, Math.min(top, maxBottom - contentRect.height));
+        } else {
+            left = Math.max(minLeft, Math.min(left, maxRight - contentRect.width));
+
+            top = Math.max(minTop, Math.min(top, maxBottom - contentRect.height));
+
             top += sy;
             left += sx;
         }
@@ -123,7 +165,9 @@
     });
 
     $effect(() => {
-        if (ref) baseState.content = ref;
+        if (ref) {
+            baseState.content = ref;
+        }
     });
 
     const mergedProps = $derived(
@@ -134,6 +178,7 @@
                 'aria-labelledby': baseState.triggerId,
                 'data-side': side,
                 'data-align': align,
+
                 style: {
                     position: fitViewport ? 'fixed' : 'absolute',
                     top: `${coords.top}px`,

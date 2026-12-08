@@ -39,6 +39,7 @@
         max?: Date;
     } = $props();
 
+    // svelte-ignore state_referenced_locally
     let currentView = $state<DateSelectorMode>(viewMode);
 
     $effect(() => {
@@ -48,6 +49,7 @@
     let viewDate = $derived(startDate);
 
     let dateRange = $state<{ startDate: Date | null; endDate: Date | null }>({
+        // svelte-ignore state_referenced_locally
         startDate: startDate,
         endDate: null,
     });

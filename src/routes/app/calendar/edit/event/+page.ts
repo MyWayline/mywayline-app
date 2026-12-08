@@ -1,18 +1,37 @@
-import { calendarDataStore } from '#lib/app/calendar/stores/calendarDataStore.svelte.ts';
-import type { PageLoad } from '../../../../auth/login/$types';
+import { api } from '#lib/api/api.ts';
+import { error } from '@sveltejs/kit';
+import type { PageLoad } from './$types';
+import { calendarStore } from '#lib/app/calendar/stores/calendarStore.svelte.ts';
+import { calendarService } from '#lib/app/calendar/services/calendar.service.ts';
 
-export const load: PageLoad = async ({ url, params }) => {
+export const load: PageLoad = async ({ url }) => {
     const itemId = url.searchParams.get('id');
 
     if (!itemId) {
-        return;
+        error(400, 'An event ID is required to edit an event');
     }
 
-    const eventToEdit = calendarDataStore.getItemById(itemId);
+    const eventToEdit = calendarStore.getItemById(itemId);
 
-    if (eventToEdit.type !== 'event') return;
+    // Event is already availabl - return immediately and then fetch the live data from api
+    if (eventToEdit) {
+        const result = await calendarService.getEventById(itemId);
+        if (result.success && result.data) {
+            Object.assign(eventToEdit, result.data);
+        }
+
+        return { eventToEdit };
+    }
+
+    // fetches the event to get the synced server data
+    // if it wasn't in the store, it tries to load it from api too
+    const result = await calendarService.getEventById(itemId);
+
+    if (!result.success || !result.data) {
+        error(404, 'Event not found');
+    }
 
     return {
-        eventToEdit: eventToEdit,
+        eventToEdit: result.data,
     };
 };

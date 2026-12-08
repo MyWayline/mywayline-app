@@ -1,9 +1,8 @@
 <script lang="ts">
-    import { getContext, type Snippet } from 'svelte';
+    import { getContext } from 'svelte';
     import * as FloatingMenu from '../../../floatingmenu/index.js';
-    import type { SelectState } from '../../index.ts';
+    import type { SelectContentProps, SelectState } from '../../index.ts';
     import { mergeProps } from '../../../../utils/merge-props.ts';
-    import type { HTMLAttributes } from 'svelte/elements';
     import { withRef } from '../../../../utils/ref-attachment.ts';
     import { focusUtils } from '../../../../utils/focus.ts';
     import { preventScroll as preventScrollUtil } from '../../../../utils/preventOusideInteraction.ts';
@@ -22,16 +21,7 @@
         enableFocusTrap = true,
         preventScroll: shouldPreventScroll = false,
         ...rest
-    }: {
-        children?: Snippet<[]>;
-        child?: Snippet<[{ props: Record<string, unknown> }]>;
-        ref?: HTMLDivElement;
-        ignoreOutsideClick?: boolean;
-        ignoreEscape?: boolean;
-        enableFocusTrap?: boolean;
-        preventScroll?: boolean;
-    } & FloatingMenu.FloatingMenuContentProps &
-        HTMLAttributes<HTMLDivElement> = $props();
+    }: SelectContentProps = $props();
 
     let state = getContext<SelectState>('SELECT_ROOT');
 

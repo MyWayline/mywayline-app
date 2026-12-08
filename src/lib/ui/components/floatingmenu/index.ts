@@ -14,6 +14,13 @@ export type FloatingMenuState = {
     id: string;
 };
 
+export interface FloatingContentBehaviorProps {
+    ignoreOutsideClick?: boolean;
+    ignoreEscape?: boolean;
+    enableFocusTrap?: boolean;
+    preventScroll?: boolean;
+}
+
 export interface FloatingMenuContentProps extends HTMLAttributes<HTMLDivElement> {
     side?: 'top' | 'bottom' | 'left' | 'right';
     align?: 'start' | 'center' | 'end';

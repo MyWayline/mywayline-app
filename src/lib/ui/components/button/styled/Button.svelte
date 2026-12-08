@@ -22,6 +22,9 @@
         muted: 'bg-muted text-muted-foreground hover:bg-muted-hover focus-visible:ring-focus',
         outline:
             'bg-none text-main-foreground hover:bg-muted-hover focus-visible:ring-focus border-muted border-1',
+        destructive:
+            'bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive shadow-sm',
+        white: 'bg-bg-primary text-main-foreground hover:bg-muted focus-visible:ring-focus shadow-sm',
     };
 
     const sizes = {

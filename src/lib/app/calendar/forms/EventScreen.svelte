@@ -2,31 +2,45 @@
     import { Button, Input, Select, Switch, ToggleGroup } from '#lib';
     import * as FlowForm from '#lib/shared/components/FlowForm/index.ts';
     import { isAfter, isBefore } from 'date-fns';
-    import { ChevronRight, Clock, MoveRight, Repeat2, Route } from '@lucide/svelte';
+    import {
+        Check,
+        ChevronRight,
+        Clock,
+        MoveRight,
+        Repeat2,
+        Route,
+    } from '@lucide/svelte';
     import { DateFormat, formatDate } from '#lib/shared/utils/DateFormatUtils.ts';
     import TimeSelector from '#lib/shared/components/inputs/TimeSelector.svelte';
     import DateSelector from '#lib/shared/components/inputs/DateSelector.svelte';
     import { CalendarFrequencyUtil } from '#lib/app/calendar/utils/RRules.ts';
     import type { EventForm } from './models/EventForm';
+    import ColorSelector from '#lib/shared/components/inputs/ColorSelector.svelte';
+    import { untrack } from 'svelte';
+    import { calendarStore } from '../stores/calendarStore.svelte';
 
-    let { values = $bindable() }: { values: FlowForm.FormValues<EventForm> } = $props();
+    let { values = $bindable(), mode }: FlowForm.FlowFormProps<EventForm> = $props();
 
     let selectedDateScreen = $state('');
+    let selectedCalendar = $derived(
+        calendarStore.calendars.find(
+            (calendar) => calendar.id === values.originCalendarId
+        )
+    );
 
-    const colorHexList = [
-        '#4285F4',
-        '#34A853',
-        '#EA4335',
-        '#FBBC05',
-        '#FA7B17',
-        '#A142F4',
-        '#24B2BB',
-        '#EC407A',
-        '#78909C',
-        '#107C41',
-        '#742796',
-        '#0063B1',
-    ];
+    let previousCalendarColor = $state<string | null>(null);
+
+    $effect(() => {
+        const currentCalendarColor = selectedCalendar?.color
+            ? `${selectedCalendar.color}`
+            : '#4285FF';
+
+        if (previousCalendarColor && values.color === previousCalendarColor) {
+            values.color = currentCalendarColor;
+        }
+
+        previousCalendarColor = currentCalendarColor;
+    });
 
     const updateTime = (date: Date, hours?: number, minutes?: number) => {
         const updatedDate = new Date(date);
@@ -83,51 +97,14 @@
         appearance="plain"
         inputClass="w-full font-semibold text-2xl placeholder:text-muted-foreground"
     />
-    <Select.Base bind:value={values.color}>
-        <Select.Trigger>
-            {#snippet child({ props })}
-                <Button.Root
-                    variant="ghost"
-                    iconOnly
-                    {...props}
-                    class="p-1 rounded-full hover:bg-muted transition-colors"
-                >
-                    <div
-                        class="w-5 h-5 rounded-full"
-                        style:background-color={values.color}
-                    ></div>
-                </Button.Root>
-            {/snippet}
-        </Select.Trigger>
-
-        <Select.Content
-            class="bg-bg-primary shadow-lg rounded-lg border border-border grid grid-cols-4 gap-2 p-3 rounded-xl z-50 min-w-30"
-            side="left"
-        >
-            {#each colorHexList as color (color)}
-                <Select.Item
-                    value={color}
-                    class="flex rounded-lg items-center justify-center p-1 outline-none "
-                >
-                    <div
-                        class="w-6 h-6 rounded-full flex items-center justify-center"
-                        style:background-color={color}
-                    >
-                        {#if color === values.color}
-                            <div class="w-2 h-2 rounded-full bg-white shadow-sm"></div>
-                        {/if}
-                    </div>
-                </Select.Item>
-            {/each}
-        </Select.Content>
-    </Select.Base>
+    <ColorSelector bind:value={values.color} defaultColor={untrack(() => values.color)} />
 </div>
 <hr class="bg-muted h-0.5 border-none rounded-full mb-4 mt-2" />
 <div class="flex flex-col gap-4">
     <div class="flex justify-between items-center">
         <div class="flex gap-2 items-center">
             <Clock class="text-muted-foreground" size={20} />
-            <label for="allday-switch">Allday</label>
+            <label for="allday-switch" class="text-sm font-medium">Allday</label>
         </div>
         <Switch.Root bind:checked={values.isAllDay} id="allday-switch" size="md"
         ></Switch.Root>
@@ -225,11 +202,60 @@
         {/key}
     {/if}
     <hr class="bg-muted h-0.5 border-none rounded-full" />
+    <div class="flex items-center justify-between">
+        <div class="flex gap-2">
+            <div
+                class="size-5 rounded-full {!selectedCalendar
+                    ? 'bg-muted-foreground'
+                    : ''}"
+                style={selectedCalendar
+                    ? `background-color: ${selectedCalendar.color};`
+                    : ''}
+            ></div>
+            <span class="text-sm font-medium">Calendar</span>
+        </div>
+        {#if calendarStore.calendars.length > 0}
+            <Select.Root
+                bind:value={values.originCalendarId}
+                allowDeselect={false}
+                disabled={mode === 'edit'}
+            >
+                <Select.Trigger>
+                    {#snippet child({ props })}
+                        <Button.Root
+                            variant="ghost"
+                            {...props}
+                            class="max-h-6 py-0 flex items-center"
+                        >
+                            {selectedCalendar?.name ?? 'Choose calendar'}
+                        </Button.Root>
+                    {/snippet}
+                </Select.Trigger>
+                <Select.Content class="p-3">
+                    {#each calendarStore.calendars as calendar (calendar.id)}
+                        <Select.Item value={calendar.id} class="text-nowrap">
+                            <div
+                                class="flex w-full items-center justify-between gap-4 text-nowrap"
+                            >
+                                <span>{calendar.name ?? 'Calendar'}</span>
+                                {#if values.originCalendarId === calendar.id}
+                                    <Check class="size-4 shrink-0 text-primary" />
+                                {/if}
+                            </div>
+                        </Select.Item>
+                    {/each}
+                </Select.Content>
+            </Select.Root>
+        {:else}
+            <span class="text-sm text-muted-foreground">No calendars available</span>
+        {/if}
+    </div>
+    <hr class="bg-muted h-0.5 border-none rounded-full" />
     <FlowForm.Link to="recurrence">
         <div class="flex justify-between items-center w-full">
             <div class="flex gap-2 items-center min-w-0 flex-1 mr-2">
                 <Repeat2 class="text-muted-foreground shrink-0" size={20} />
-                <span class="truncate"
+                <span class="truncate text-sm font-medium"
                     >{CalendarFrequencyUtil.inputsToRRule(
                         values.frequency,
                         values.weekNumber,
@@ -244,7 +270,7 @@
     <div class="flex justify-between items-center">
         <div class="flex gap-2 items-center">
             <Route class="text-muted-foreground" size={20} />
-            <span>No journey set</span>
+            <span class="text-sm font-medium">No journey set</span>
         </div>
         <ChevronRight class="text-muted-foreground" size={20} />
     </div>

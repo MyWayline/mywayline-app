@@ -15,9 +15,10 @@
     import { untrack } from 'svelte';
     import type { MonthWeekRow } from '../types/CalendarLayout.types';
     import { DateFormat, formatDate } from '#lib/shared/utils/DateFormatUtils.ts';
-    import { calendarDataStore } from '../stores/calendarDataStore.svelte';
     import { formatEventDate } from '#lib/shared/utils/DateFormatUtils.ts';
     import { Button } from '#lib';
+    import { calendarStore } from '../stores/calendarStore.svelte';
+    import { getContrastColor } from '#lib/shared/utils/MiscUtils.ts';
 
     const AXIS_LOCK_PX = 15;
     const COMMIT_PX = 50;
@@ -265,7 +266,7 @@
                                             style:opacity={shrinkOpacity}
                                             class="block truncate px-1.5 text-left"
                                         >
-                                            {segment.item.summary}
+                                            {segment.item.title}
                                         </span>
                                     </div>
                                 {/each}
@@ -309,26 +310,25 @@
             </p>
 
             <div class="min-h-0 flex-1 overflow-y-auto flex flex-col gap-2">
-                {#each calendarDataStore
-                    .getItemsForDay(calendarContext.selectedDate)
-                    .filter((i) => i.type === 'event') as item, i (item.uid + i)}
+                {#each calendarStore.getItemsForDayOf(calendarContext.selectedDate) as item, i ((item.id as string) + i)}
                     <Button.Base>
                         {#snippet child({ props })}
                             <button
                                 {...props}
                                 class="flex text-left flex-col gap-1 rounded-lg p-2 text-sm shrink-0"
                                 style:background-color={item.color}
+                                style:color={getContrastColor(item.color)}
                                 onclick={() =>
-                                    calendarContext.setSelectedItemId(item.uid)}
+                                    calendarContext.setSelectedItemId(item.id as string)}
                             >
                                 <p>
                                     {formatEventDate(
-                                        item.dtstart,
-                                        item.dtend,
+                                        item.startDate,
+                                        item.endDate,
                                         item.isAllDay
                                     )}
                                 </p>
-                                <p class="font-medium">{item.summary}</p></button
+                                <p class="font-medium">{item.title}</p></button
                             >
                         {/snippet}
                     </Button.Base>

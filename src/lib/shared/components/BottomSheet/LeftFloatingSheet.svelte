@@ -13,7 +13,7 @@
 
 <BottomSheet.Root position="left" bind:isSheetOpen={isOpen} sheetSideOffset={8} {...rest}>
     <BottomSheet.Sheet
-        class="shadow-2xl rounded-lg bottom-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]! top-[calc(env(safe-area-inset-top,0px)+0.5rem)]!"
+        class="shadow-2xl rounded-lg bottom-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]! top-[calc(env(safe-area-inset-top,0px)+0.5rem)]!  z-100"
     >
         <BottomSheet.Content class="bg-bg-primary rounded-lg">
             {@render children?.()}

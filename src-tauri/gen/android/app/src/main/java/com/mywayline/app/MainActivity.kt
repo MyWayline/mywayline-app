@@ -25,16 +25,26 @@ class MainActivity : TauriActivity() {
      * shrinks, the page sees the resize, and the frontend's --keyboard-offset
      * tracker correctly computes 0.
      */
-    private fun applyImeInsets() {
-      val content = findViewById<View>(android.R.id.content)
-      ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
-        val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-        view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, imeBottom)
-        // Strip the IME inset before it reaches the webview so no Chromium
-        // version double-applies it; system-bar insets pass through untouched.
-        WindowInsetsCompat.Builder(insets)
-          .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
-          .build()
-      }
+      private fun applyImeInsets() {
+        val content = findViewById<View>(android.R.id.content)
+        ViewCompat.setOnApplyWindowInsetsListener(content) { view, insets ->
+          val imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+          val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+    
+          view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, imeBottom)
+    
+          // When keyboard is open, the WebView sits above the bottom system bar,
+          // so remove the bottom system bar inset so env(safe-area-inset-bottom) becomes 0px
+          val adjustedSysBars = if (imeBottom > 0) {
+            Insets.of(sysBars.left, sysBars.top, sysBars.right, 0)
+          } else {
+            sysBars
+          }
+    
+          WindowInsetsCompat.Builder(insets)
+            .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
+            .setInsets(WindowInsetsCompat.Type.systemBars(), adjustedSysBars)
+            .build()
+        }
     }
 }

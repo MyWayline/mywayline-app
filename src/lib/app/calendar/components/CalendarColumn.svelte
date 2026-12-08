@@ -5,6 +5,7 @@
     import { useOnHold } from '#lib/shared/utils/UseHoldAction.svelte.ts';
     import { startOfDay } from 'date-fns';
     import { Button } from '#lib';
+    import { getContrastColor } from '#lib/shared/utils/MiscUtils.ts';
 
     let {
         items,
@@ -46,7 +47,7 @@
         ></div>
     {/each}
 
-    {#each items as item}
+    {#each items as item (item.id + item.startDate.getTime())}
         <div
             class="absolute"
             style="
@@ -63,21 +64,22 @@
                         {...props}
                         onclick={(e) => {
                             e.stopPropagation();
-                            calendarContext.setSelectedItemId(item.uid);
+                            calendarContext.setSelectedItemId(item.id ?? '1');
                         }}
                         class:shadow-md={item.isStacked}
                         class="box-border h-full w-full flex flex-col justify-start overflow-hidden rounded-sm p-1 text-xs font-medium transition-[box-shadow,z-index] duration-150 ease-in {props.class ||
                             ''}"
                         style="
-                            {props.style || ''};
-                            background-color: {item?.color ?? 'blue'};
-                        "
+                                {props.style || ''};
+                                background-color: lime;
+                                background-color: {item?.color};
+                            "
                     >
                         <p
                             class="w-full overflow-hidden text-ellipsis whitespace-nowrap text-left"
-                            style="color: contrast-color({item.color})"
+                            style="color: {getContrastColor(item.color as string)}"
                         >
-                            {item.summary}
+                            {item.title}
                         </p>
                     </button>
                 {/snippet}

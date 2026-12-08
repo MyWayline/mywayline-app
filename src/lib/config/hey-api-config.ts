@@ -5,6 +5,12 @@ import { fetch as tauriFetch } from '@tauri-apps/plugin-http';
 
 client.setConfig({
     fetch: tauriFetch,
+    headers: {
+        'client-config': JSON.stringify({
+            platform: 'mobile',
+            version: '1.0.0',
+        }),
+    },
 });
 
 client.interceptors.request.use(async (request) => {
@@ -26,7 +32,7 @@ const refreshSession = async (): Promise<boolean> => {
             if (!refreshToken) return false;
 
             const result = await api.auth.refreshToken({
-                headers: { Authorization: refreshToken },
+                body: { refreshToken: refreshToken },
             });
 
             if (!result.success) return false;

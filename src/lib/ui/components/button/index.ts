@@ -11,7 +11,8 @@ export type ButtonProps = {
 } & HTMLButtonAttributes;
 
 export interface StyledButtonProps extends Omit<ButtonProps, 'child'> {
-    variant?: 'ghost' | 'primary' | 'secondary' | 'muted' | 'outline';
+    variant?:
+        'ghost' | 'primary' | 'secondary' | 'muted' | 'outline' | 'destructive' | 'white';
     size?: 'sm' | 'md' | 'lg';
     iconOnly?: boolean;
     isLoading?: boolean;

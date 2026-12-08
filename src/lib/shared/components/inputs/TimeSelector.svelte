@@ -27,6 +27,7 @@
         loop: true,
         watchSlides: false,
         duration: 0,
+        // svelte-ignore state_referenced_locally
         startIndex: startIndex,
     };
 

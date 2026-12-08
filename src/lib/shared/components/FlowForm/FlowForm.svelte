@@ -1,6 +1,6 @@
 <script lang="ts" generics="FormValues extends object">
     import type { EmblaCarouselType, EmblaOptionsType } from 'embla-carousel';
-    import type { FlowScreen } from '.';
+    import type { FlowMode, FlowScreen } from '.';
     import useEmblaCarousel from 'embla-carousel-svelte';
     import { FlowContext } from './flowFormContext.svelte';
     import { setFlowContext } from './flowFormContext.svelte';
@@ -10,10 +10,12 @@
         values = $bindable(),
         screens,
         slideClass,
+        mode,
     }: {
         values: FormValues;
         screens: Record<string, FlowScreen<FormValues>>;
         slideClass?: string;
+        mode: FlowMode;
     } = $props();
 
     let embla: EmblaCarouselType | undefined;
@@ -24,8 +26,15 @@
     const options: EmblaOptionsType = {
         containScroll: 'keepSnaps',
         duration: 20,
-        // Swiping only allows back, forward navigation is  always a link
-        watchDrag: () => flowContext.canGoBack && !flowContext.busy,
+        watchDrag: (api, event) => {
+            if (flowContext.busy && !flowContext.canGoBack) return false;
+            const target = event.target as HTMLElement;
+            if (target.closest('[data-carousel-nodrag]')) return false;
+
+            if (!api.canScrollPrev()) return false;
+
+            return true;
+        },
     };
 
     const onInit = (event: Event) => {
@@ -84,7 +93,7 @@
             >
                 {#if screen}
                     {@const Component = screen.component}
-                    <Component bind:values />
+                    <Component bind:values {mode} />
                 {:else}
                     <p class="p-6 text-muted-foreground">
                         Unknown form screen "{entry.id}". Please open a support ticket if

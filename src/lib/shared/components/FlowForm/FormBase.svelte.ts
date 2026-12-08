@@ -1,5 +1,6 @@
 import type z from 'zod';
 import type { FlowScreen } from '.';
+import { type FormErrors, issuesToErrors } from '#lib/shared/utils/ZodUtils.ts';
 
 // Typing
 export type AnyForm = FormBase<z.ZodType<object>, any>;
@@ -64,6 +65,7 @@ export abstract class FormBase<
     readonly #values = {} as MergedValues<S, Subforms>;
     readonly #screens: Record<string, FlowScreen<any>> = {};
     readonly #subforms: AnyForm[] = [];
+    public errors = $state<FormErrors>({});
 
     protected abstract defaults(): z.infer<S>;
 
@@ -117,22 +119,43 @@ export abstract class FormBase<
         const ownIssues = this.#schema.safeParse(ownValues).error?.issues ?? [];
         const subformIssues = this.#subforms.flatMap((form) => form.validate());
 
-        return [...ownIssues, ...subformIssues];
+        const issues = [...ownIssues, ...subformIssues];
+
+        this.errors = issuesToErrors(issues);
+
+        return issues;
     }
 
     #forwardValues(source: object) {
-        const target = this.#values as object;
+        const target = this.#values as Record<string, unknown>;
+        const sourceValues = source as Record<string, unknown>;
 
-        for (const key of Object.keys(source)) {
+        for (const key of Object.keys(sourceValues)) {
+            // If the same already exist, connect them
             if (Object.hasOwn(target, key)) {
-                throw new Error(`Form value "${key}" is defined by more than one form`);
+                const previousDescriptor = Object.getOwnPropertyDescriptor(target, key);
+
+                const setPrevious = previousDescriptor?.set;
+
+                Object.defineProperty(target, key, {
+                    enumerable: true,
+                    configurable: true,
+                    get: () => sourceValues[key],
+                    set: (value) => {
+                        sourceValues[key] = value;
+                        setPrevious?.call(target, value);
+                    },
+                });
+
+                continue;
             }
 
             Object.defineProperty(target, key, {
                 enumerable: true,
-                get: () => (source as Record<string, unknown>)[key],
+                configurable: true,
+                get: () => sourceValues[key],
                 set: (value) => {
-                    (source as Record<string, unknown>)[key] = value;
+                    sourceValues[key] = value;
                 },
             });
         }

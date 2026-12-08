@@ -40,9 +40,7 @@
                 props.class as string
             )}
         >
-            <span class=" inline-flex items-center justify-center whitespace-nowrap">
-                {@render children?.()}
-            </span>
+            {@render children?.()}
         </button>
     {/snippet}
 </ToggleGroup.BaseItem>

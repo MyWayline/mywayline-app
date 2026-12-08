@@ -1,4 +1,4 @@
-import type { ICalItem } from '#lib/shared/types/Calendar.types.ts';
+import type { EventModel } from './EventModels.types';
 
 export interface LayoutConfig {
     hourHeightPx?: number;
@@ -10,7 +10,7 @@ export interface LayoutConfig {
     defaultEventDurationMinutes?: number;
 }
 
-export type NormalizedItem = ICalItem & {
+export type NormalizedItem = EventModel & {
     startDate: Date;
     endDate: Date;
     isAllDay: boolean;

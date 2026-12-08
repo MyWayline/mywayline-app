@@ -11,16 +11,40 @@ import {
     getUserDetails,
     createEvent,
     getEvent,
+    updateEvent,
     logInWithGoogle,
+    getAllEvents,
+    getCalendars,
+    linkAccount,
+    deleteEvent,
+    triggerSync,
+    updateDirection,
+    unlinkAccount,
+    getSavedLocations,
+    getSavedLocationById,
+    createSavedLocation,
+    updateSavedLocation,
+    deleteSavedLocation,
 } from './generated/sdk.gen';
 
+type SdkResponse<T> = {
+    data?: T;
+    error?: unknown;
+    response?: Response;
+};
+
+type IsEmptyData<T> = [T] extends [undefined | void | never]
+    ? true
+    : unknown extends T
+      ? true
+      : false;
+
+type ResolvedData<T> = IsEmptyData<T> extends true ? null : NonNullable<T>;
+
 const apiCall = async <T>(
-    request: () => Promise<{
-        data?: T;
-        error?: unknown;
-        response?: Response;
-    }>
-): Promise<ApiResult<T>> => {
+    request: () => Promise<SdkResponse<T>>,
+    allowEmpty = false
+): Promise<ApiResult<ResolvedData<T>>> => {
     try {
         const result = await request();
 
@@ -28,7 +52,7 @@ const apiCall = async <T>(
             const error: ApiErrorPayload = isApiErrorPayload(result.error)
                 ? result.error
                 : {};
-
+            console.log(result);
             return {
                 success: false,
                 error: {
@@ -39,39 +63,55 @@ const apiCall = async <T>(
             };
         }
 
-        if (result.data == null) {
+        if (result.response && !result.response.ok) {
+            console.log(result);
+            return {
+                success: false,
+                error: {
+                    message: result.response.statusText || 'Request failed',
+                    status: result.response.status,
+                },
+            };
+        }
+
+        // Only fail on missing data if this endpoint actually expects a response body
+        if (!allowEmpty && result.data == null && result.response?.status !== 204) {
             return {
                 success: false,
                 error: { message: 'No response data' },
             };
         }
 
-        return { success: true, data: result.data };
-    } catch {
+        return {
+            success: true,
+            data: (result.data ?? null) as ResolvedData<T>,
+        };
+    } catch (cause) {
+        console.error('API request failed', cause);
         return {
             success: false,
-            error: { message: 'Network error' },
+            error: {
+                message:
+                    cause instanceof Error && cause.message
+                        ? cause.message
+                        : 'Network error',
+            },
         };
     }
 };
 
-type SdkResponse<T> = {
-    data?: T;
-    error?: unknown;
-    response?: Response;
-};
-
 const withErrorHandling =
     <TArgs extends unknown[], TData>(
-        fn: (...args: TArgs) => Promise<SdkResponse<TData>>
+        fn: (...args: TArgs) => Promise<SdkResponse<TData>>,
+        options?: { allowEmpty?: boolean }
     ) =>
-    (...args: TArgs): Promise<ApiResult<TData>> =>
-        apiCall<TData>(() => fn(...args));
+    (...args: TArgs): Promise<ApiResult<ResolvedData<TData>>> =>
+        apiCall<TData>(() => fn(...args), options?.allowEmpty);
 
 export const api = {
     auth: {
         login: withErrorHandling(loginUser),
-        logout: withErrorHandling(logoutUser),
+        logout: withErrorHandling(logoutUser, { allowEmpty: true }),
         register: withErrorHandling(registerUser),
         refreshToken: withErrorHandling(refreshToken),
         loginGoogle: withErrorHandling(logInWithGoogle),
@@ -79,8 +119,23 @@ export const api = {
     user: {
         getDetails: withErrorHandling(getUserDetails),
     },
-    event: {
-        getEvent: withErrorHandling(getEvent),
+    calendar: {
+        getEventById: withErrorHandling(getEvent),
         createEvent: withErrorHandling(createEvent),
+        updateEvent: withErrorHandling(updateEvent),
+        getAllEvents: withErrorHandling(getAllEvents),
+        getCalendars: withErrorHandling(getCalendars),
+        linkAccount: withErrorHandling(linkAccount, { allowEmpty: true }),
+        deleteEvent: withErrorHandling(deleteEvent, { allowEmpty: true }),
+        sync: withErrorHandling(triggerSync, { allowEmpty: true }),
+        updateSyncDirection: withErrorHandling(updateDirection, { allowEmpty: true }),
+        unlinkSyncedAccount: withErrorHandling(unlinkAccount, { allowEmpty: true }),
+    },
+    savedLocations: {
+        getAllLocations: withErrorHandling(getSavedLocations),
+        getLocationById: withErrorHandling(getSavedLocationById),
+        createLocation: withErrorHandling(createSavedLocation),
+        editLocation: withErrorHandling(updateSavedLocation),
+        deleteLocation: withErrorHandling(deleteSavedLocation),
     },
 };

@@ -2,7 +2,7 @@
 
 import type { Client, Options as Options2, TDataShape } from './client';
 import { client } from './client.gen';
-import type { AddExDateData, AddExDateResponses, ChangePasswordData, ChangePasswordResponses, CreateEventData, CreateEventResponses, CreateWaylineCalendarData, CreateWaylineCalendarResponses, DeleteEventData, DeleteEventResponses, DeleteUserData, DeleteUserResponses, GetAllEventsData, GetAllEventsResponses, GetEventData, GetEventResponses, GetLogStatusData, GetLogStatusResponses, GetSyncedCalendarsData, GetSyncedCalendarsResponses, GetUserDetailsData, GetUserDetailsResponses, LinkAccountData, LinkAccountResponses, LoginUserData, LoginUserResponses, LogInWithGoogleData, LogInWithGoogleResponses, LogoutUserData, LogoutUserResponses, RefreshTokenData, RefreshTokenResponses, RegisterUserData, RegisterUserResponses, RemoveExDateData, RemoveExDateResponses, TriggerSyncData, TriggerSyncResponses, UnlinkAccountData, UnlinkAccountResponses, UpdateDirectionData, UpdateDirectionResponses, UpdateEventData, UpdateEventResponses, UpdateLogStatusData, UpdateLogStatusResponses } from './types.gen';
+import type { AddExDateData, AddExDateResponses, ChangePasswordData, ChangePasswordResponses, CreateEventData, CreateEventResponses, CreateMyWaylineCalendarData, CreateMyWaylineCalendarResponses, CreateSavedLocationData, CreateSavedLocationResponses, DeleteAllEventsData, DeleteAllEventsResponses, DeleteEventData, DeleteEventResponses, DeleteSavedLocationData, DeleteSavedLocationResponses, DeleteUserData, DeleteUserResponses, DeleteWaylineCalendarData, DeleteWaylineCalendarResponses, GetAllEventsData, GetAllEventsResponses, GetCalendarsData, GetCalendarsResponses, GetEventData, GetEventResponses, GetLogStatusData, GetLogStatusResponses, GetSavedLocationByIdData, GetSavedLocationByIdResponses, GetSavedLocationsData, GetSavedLocationsResponses, GetUserDetailsData, GetUserDetailsResponses, GetUserIdentitiesData, GetUserIdentitiesResponses, LinkAccountData, LinkAccountResponses, LoginUserData, LoginUserResponses, LogInWithGoogleData, LogInWithGoogleResponses, LogoutUserData, LogoutUserResponses, RefreshTokenData, RefreshTokenResponses, RegisterUserData, RegisterUserResponses, RemoveExDateData, RemoveExDateResponses, TriggerSyncData, TriggerSyncResponses, UnlinkAccountData, UnlinkAccountResponses, UpdateDirectionData, UpdateDirectionResponses, UpdateEventData, UpdateEventResponses, UpdateLogStatusData, UpdateLogStatusResponses, UpdateSavedLocationData, UpdateSavedLocationResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -18,6 +18,39 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
     meta?: Record<string, unknown>;
 };
 
+/**
+ * Delete a saved location by ID
+ *
+ * Deletes a saved location for the given ID
+ */
+export const deleteSavedLocation = <ThrowOnError extends boolean = false>(options: Options<DeleteSavedLocationData, ThrowOnError>) => (options.client ?? client).delete<DeleteSavedLocationResponses, unknown, ThrowOnError>({ url: '/map/saved-locations/{id}', ...options });
+
+/**
+ * Get a saved location by ID
+ *
+ * Returns a saved location for the given ID
+ */
+export const getSavedLocationById = <ThrowOnError extends boolean = false>(options: Options<GetSavedLocationByIdData, ThrowOnError>) => (options.client ?? client).get<GetSavedLocationByIdResponses, unknown, ThrowOnError>({ url: '/map/saved-locations/{id}', ...options });
+
+/**
+ * Update a saved location by ID
+ *
+ * Updates a saved location for the given ID
+ */
+export const updateSavedLocation = <ThrowOnError extends boolean = false>(options: Options<UpdateSavedLocationData, ThrowOnError>) => (options.client ?? client).put<UpdateSavedLocationResponses, unknown, ThrowOnError>({
+    url: '/map/saved-locations/{id}',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Update log status
+ *
+ * Updates the logging configuration status based on the provided request. Only non-null fields in the request will be updated.
+ */
 export const updateLogStatus = <ThrowOnError extends boolean = false>(options: Options<UpdateLogStatusData, ThrowOnError>) => (options.client ?? client).put<UpdateLogStatusResponses, unknown, ThrowOnError>({
     url: '/log/update',
     ...options,
@@ -27,10 +60,25 @@ export const updateLogStatus = <ThrowOnError extends boolean = false>(options: O
     }
 });
 
+/**
+ * Delete an event
+ *
+ * Deletes an existing event by its ID.
+ */
 export const deleteEvent = <ThrowOnError extends boolean = false>(options: Options<DeleteEventData, ThrowOnError>) => (options.client ?? client).delete<DeleteEventResponses, unknown, ThrowOnError>({ url: '/calendar/{eventId}', ...options });
 
+/**
+ * Get an event
+ *
+ * Retrieves a single event by its ID.
+ */
 export const getEvent = <ThrowOnError extends boolean = false>(options: Options<GetEventData, ThrowOnError>) => (options.client ?? client).get<GetEventResponses, unknown, ThrowOnError>({ url: '/calendar/{eventId}', ...options });
 
+/**
+ * Update an event
+ *
+ * Updates an existing event by its ID.
+ */
 export const updateEvent = <ThrowOnError extends boolean = false>(options: Options<UpdateEventData, ThrowOnError>) => (options.client ?? client).put<UpdateEventResponses, unknown, ThrowOnError>({
     url: '/calendar/{eventId}',
     ...options,
@@ -40,10 +88,25 @@ export const updateEvent = <ThrowOnError extends boolean = false>(options: Optio
     }
 });
 
+/**
+ * Add an exception date to a recurring event
+ *
+ * Adds an exception date to a recurring event, preventing the event from occurring on that date.
+ */
 export const addExDate = <ThrowOnError extends boolean = false>(options: Options<AddExDateData, ThrowOnError>) => (options.client ?? client).put<AddExDateResponses, unknown, ThrowOnError>({ url: '/calendar/{eventId}/exdate', ...options });
 
+/**
+ * Remove an exception date from a recurring event
+ *
+ * Removes an exception date from a recurring event, allowing the event to occur on that date again.
+ */
 export const removeExDate = <ThrowOnError extends boolean = false>(options: Options<RemoveExDateData, ThrowOnError>) => (options.client ?? client).put<RemoveExDateResponses, unknown, ThrowOnError>({ url: '/calendar/{eventId}/exdate/remove', ...options });
 
+/**
+ * Change user password
+ *
+ * Changes the user's password. The user must provide the current password and the new password. This action requires authentication.
+ */
 export const changePassword = <ThrowOnError extends boolean = false>(options: Options<ChangePasswordData, ThrowOnError>) => (options.client ?? client).put<ChangePasswordResponses, unknown, ThrowOnError>({
     url: '/auth/change-password',
     ...options,
@@ -53,8 +116,46 @@ export const changePassword = <ThrowOnError extends boolean = false>(options: Op
     }
 });
 
-export const createWaylineCalendar = <ThrowOnError extends boolean = false>(options: Options<CreateWaylineCalendarData, ThrowOnError>) => (options.client ?? client).post<CreateWaylineCalendarResponses, unknown, ThrowOnError>({ url: '/calendar/{provider}/wayline-calendar', ...options });
+/**
+ * Get all saved locations for the authenticated user
+ *
+ * Returns a list of saved locations for the authenticated user
+ */
+export const getSavedLocations = <ThrowOnError extends boolean = false>(options?: Options<GetSavedLocationsData, ThrowOnError>) => (options?.client ?? client).get<GetSavedLocationsResponses, unknown, ThrowOnError>({ url: '/map/saved-locations', ...options });
 
+/**
+ * Create a new saved location
+ *
+ * Creates a new saved location for the authenticated user
+ */
+export const createSavedLocation = <ThrowOnError extends boolean = false>(options: Options<CreateSavedLocationData, ThrowOnError>) => (options.client ?? client).post<CreateSavedLocationResponses, unknown, ThrowOnError>({
+    url: '/map/saved-locations',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
+
+/**
+ * Delete the MyWayline calendar
+ *
+ * Deletes the MyWayline calendar for the user on the specified provider. This will also remove all events associated with this calendar from the user's account.
+ */
+export const deleteWaylineCalendar = <ThrowOnError extends boolean = false>(options: Options<DeleteWaylineCalendarData, ThrowOnError>) => (options.client ?? client).delete<DeleteWaylineCalendarResponses, unknown, ThrowOnError>({ url: '/calendar/{provider}/mywayline-calendar', ...options });
+
+/**
+ * Create the MyWayline calendar
+ *
+ * Creates a new MyWayline calendar for the user on the specified provider.
+ */
+export const createMyWaylineCalendar = <ThrowOnError extends boolean = false>(options: Options<CreateMyWaylineCalendarData, ThrowOnError>) => (options.client ?? client).post<CreateMyWaylineCalendarResponses, unknown, ThrowOnError>({ url: '/calendar/{provider}/mywayline-calendar', ...options });
+
+/**
+ * Link a calendar account
+ *
+ * Links a calendar account to the user's account using an authorization code.
+ */
 export const linkAccount = <ThrowOnError extends boolean = false>(options: Options<LinkAccountData, ThrowOnError>) => (options.client ?? client).post<LinkAccountResponses, unknown, ThrowOnError>({
     url: '/calendar/{provider}/link',
     ...options,
@@ -64,8 +165,13 @@ export const linkAccount = <ThrowOnError extends boolean = false>(options: Optio
     }
 });
 
+/**
+ * Update the sync direction for a calendar
+ *
+ * Updates the sync direction for a specific calendar. It is suggested to alert the user if they want to set a second outbound direction to the same provider, as this can lead to duplicate events being created.
+ */
 export const updateDirection = <ThrowOnError extends boolean = false>(options: Options<UpdateDirectionData, ThrowOnError>) => (options.client ?? client).post<UpdateDirectionResponses, unknown, ThrowOnError>({
-    url: '/calendar/synced/{syncedCalendarId}/direction',
+    url: '/calendar/synced/{calendarId}/direction',
     ...options,
     headers: {
         'Content-Type': 'application/json',
@@ -73,8 +179,18 @@ export const updateDirection = <ThrowOnError extends boolean = false>(options: O
     }
 });
 
+/**
+ * Trigger synchronization for all calendars
+ *
+ * Triggers synchronization for all calendars linked to the user's account.
+ */
 export const triggerSync = <ThrowOnError extends boolean = false>(options?: Options<TriggerSyncData, ThrowOnError>) => (options?.client ?? client).post<TriggerSyncResponses, unknown, ThrowOnError>({ url: '/calendar/sync', ...options });
 
+/**
+ * Create a new event
+ *
+ * Creates a new event.
+ */
 export const createEvent = <ThrowOnError extends boolean = false>(options: Options<CreateEventData, ThrowOnError>) => (options.client ?? client).post<CreateEventResponses, unknown, ThrowOnError>({
     url: '/calendar/create',
     ...options,
@@ -84,6 +200,11 @@ export const createEvent = <ThrowOnError extends boolean = false>(options: Optio
     }
 });
 
+/**
+ * Register a new user
+ *
+ * Registers a new user with the provided username, email, and password.
+ */
 export const registerUser = <ThrowOnError extends boolean = false>(options: Options<RegisterUserData, ThrowOnError>) => (options.client ?? client).post<RegisterUserResponses, unknown, ThrowOnError>({
     url: '/auth/register',
     ...options,
@@ -93,10 +214,39 @@ export const registerUser = <ThrowOnError extends boolean = false>(options: Opti
     }
 });
 
-export const refreshToken = <ThrowOnError extends boolean = false>(options: Options<RefreshTokenData, ThrowOnError>) => (options.client ?? client).post<RefreshTokenResponses, unknown, ThrowOnError>({ url: '/auth/refresh', ...options });
+/**
+ * Refresh user keys
+ *
+ * Refreshes the user's authentication keys using the provided refresh token.
+ */
+export const refreshToken = <ThrowOnError extends boolean = false>(options: Options<RefreshTokenData, ThrowOnError>) => (options.client ?? client).post<RefreshTokenResponses, unknown, ThrowOnError>({
+    url: '/auth/refresh',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
-export const logoutUser = <ThrowOnError extends boolean = false>(options: Options<LogoutUserData, ThrowOnError>) => (options.client ?? client).post<LogoutUserResponses, unknown, ThrowOnError>({ url: '/auth/logout', ...options });
+/**
+ * Logout a user
+ *
+ * Logs out the user by revoking the provided refresh token.
+ */
+export const logoutUser = <ThrowOnError extends boolean = false>(options: Options<LogoutUserData, ThrowOnError>) => (options.client ?? client).post<LogoutUserResponses, unknown, ThrowOnError>({
+    url: '/auth/logout',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});
 
+/**
+ * Login a user
+ *
+ * Logs in a user with the provided email and password. Should only be used for local authentication. For login-providers, use the respective endpoints.
+ */
 export const loginUser = <ThrowOnError extends boolean = false>(options: Options<LoginUserData, ThrowOnError>) => (options.client ?? client).post<LoginUserResponses, unknown, ThrowOnError>({
     url: '/auth/login',
     ...options,
@@ -106,6 +256,11 @@ export const loginUser = <ThrowOnError extends boolean = false>(options: Options
     }
 });
 
+/**
+ * Register/Login with Google
+ *
+ * Logs in a user using Google authentication with the provided ID token. If the user does not exist, a new account will be created.
+ */
 export const logInWithGoogle = <ThrowOnError extends boolean = false>(options: Options<LogInWithGoogleData, ThrowOnError>) => (options.client ?? client).post<LogInWithGoogleResponses, unknown, ThrowOnError>({
     url: '/auth/google',
     ...options,
@@ -115,14 +270,65 @@ export const logInWithGoogle = <ThrowOnError extends boolean = false>(options: O
     }
 });
 
+/**
+ * Get user identities
+ *
+ * Retrieves the identities of the authenticated user.
+ */
+export const getUserIdentities = <ThrowOnError extends boolean = false>(options?: Options<GetUserIdentitiesData, ThrowOnError>) => (options?.client ?? client).get<GetUserIdentitiesResponses, unknown, ThrowOnError>({ url: '/user/identities', ...options });
+
+/**
+ * Get user details
+ *
+ * Retrieves the details of the authenticated user.
+ */
 export const getUserDetails = <ThrowOnError extends boolean = false>(options?: Options<GetUserDetailsData, ThrowOnError>) => (options?.client ?? client).get<GetUserDetailsResponses, unknown, ThrowOnError>({ url: '/user/details', ...options });
 
+/**
+ * Get log status
+ *
+ * Retrieves the current logging configuration status.
+ */
 export const getLogStatus = <ThrowOnError extends boolean = false>(options?: Options<GetLogStatusData, ThrowOnError>) => (options?.client ?? client).get<GetLogStatusResponses, unknown, ThrowOnError>({ url: '/log/status', ...options });
 
-export const getSyncedCalendars = <ThrowOnError extends boolean = false>(options?: Options<GetSyncedCalendarsData, ThrowOnError>) => (options?.client ?? client).get<GetSyncedCalendarsResponses, unknown, ThrowOnError>({ url: '/calendar/synced', ...options });
+/**
+ * Get all calendars
+ *
+ * Retrieves all calendars that are synced with the user's account.
+ */
+export const getCalendars = <ThrowOnError extends boolean = false>(options?: Options<GetCalendarsData, ThrowOnError>) => (options?.client ?? client).get<GetCalendarsResponses, unknown, ThrowOnError>({ url: '/calendar/calendars', ...options });
 
+/**
+ * Delete all events
+ *
+ * Deletes all existing events for the user.
+ */
+export const deleteAllEvents = <ThrowOnError extends boolean = false>(options?: Options<DeleteAllEventsData, ThrowOnError>) => (options?.client ?? client).delete<DeleteAllEventsResponses, unknown, ThrowOnError>({ url: '/calendar/all', ...options });
+
+/**
+ * Get all events
+ *
+ * Retrieves all events for a user. Optional filters can be applied for start time, end time, title, and origin calendar ID. Recurring events will be returned as multiple instances with the same event ID but different start and end times. Recurring events will be calculated for a maximum of 1 year into the future and past, unless specified.
+ */
 export const getAllEvents = <ThrowOnError extends boolean = false>(options?: Options<GetAllEventsData, ThrowOnError>) => (options?.client ?? client).get<GetAllEventsResponses, unknown, ThrowOnError>({ url: '/calendar/all', ...options });
 
+/**
+ * Unlink a calendar account
+ *
+ * Unlinks a calendar account from the user's account for the specified provider and removes all associated synced calendars and events.
+ */
 export const unlinkAccount = <ThrowOnError extends boolean = false>(options: Options<UnlinkAccountData, ThrowOnError>) => (options.client ?? client).delete<UnlinkAccountResponses, unknown, ThrowOnError>({ url: '/calendar/{provider}/unlink', ...options });
 
-export const deleteUser = <ThrowOnError extends boolean = false>(options: Options<DeleteUserData, ThrowOnError>) => (options.client ?? client).delete<DeleteUserResponses, unknown, ThrowOnError>({ url: '/auth/delete', ...options });
+/**
+ * Delete user account
+ *
+ * Deletes the user's account and revokes the provided refresh token. This action is irreversible.
+ */
+export const deleteUser = <ThrowOnError extends boolean = false>(options: Options<DeleteUserData, ThrowOnError>) => (options.client ?? client).delete<DeleteUserResponses, unknown, ThrowOnError>({
+    url: '/auth/delete',
+    ...options,
+    headers: {
+        'Content-Type': 'application/json',
+        ...options.headers
+    }
+});

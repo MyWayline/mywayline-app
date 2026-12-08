@@ -6,16 +6,17 @@
     import { UserCalendarMode } from '#lib/shared/types/UserSettings.types.ts';
     import CalendarHeader from './CalendarHeader.svelte';
     import CalendarMonthView from './CalendarMonthView.svelte';
-    import { Button } from '#lib';
+    import { Button, Dialog } from '#lib';
     import { Pencil, Plus, Trash, X } from '@lucide/svelte';
     import { set } from 'date-fns';
     import type { ColumnRangeSelection } from '../types/CalendarLayout.types';
     import { goto } from '$app/navigation';
     import NormalBottomSheet from '#lib/shared/components/BottomSheet/NormalBottomSheet.svelte';
-    import { calendarDataStore } from '../stores/calendarDataStore.svelte';
     import { formatEventDate } from '#lib/shared/utils/DateFormatUtils.ts';
-    import type { ICalEvent } from '#lib/shared/types/Calendar.types.ts';
     import { DateFormat, formatDate } from '#lib/shared/utils/DateFormatUtils.ts';
+    import { calendarStore } from '../stores/calendarStore.svelte';
+    import type { EventModel } from '../types/EventModels.types';
+    import { navigationUtils } from '#lib/shared/utils/Navigation.ts';
 
     let selectedDate = $state(new Date());
     let viewingDate = $state(new Date());
@@ -99,16 +100,46 @@
             selectedEvent = null;
             return;
         }
-        const item = calendarDataStore.getItemById(selectedItemId);
 
-        if (item.type === 'event') {
-            selectedEvent = item;
-            isEventPreviewOpen = true;
-        }
+        openEventPreview(selectedItemId);
     });
 
     let isEventPreviewOpen = $state(false);
-    let selectedEvent: null | ICalEvent = $state(null);
+    let selectedEvent: null | EventModel = $state(null);
+    let eventPreviewCloseTimeout: ReturnType<typeof setTimeout>;
+
+    const handlePreviewClose = () => {
+        isEventPreviewOpen = false;
+
+        clearTimeout(eventPreviewCloseTimeout);
+
+        // Delete at after sheet is down
+        eventPreviewCloseTimeout = setTimeout(() => {
+            selectedEvent = null;
+            selectedItemId = null;
+        }, 600);
+    };
+
+    const openEventPreview = (id: string) => {
+        clearTimeout(eventPreviewCloseTimeout);
+
+        selectedItemId = id;
+        selectedEvent =
+            calendarStore.visibleEvents.find((item) => item.id === id) ?? null;
+        isEventPreviewOpen = selectedEvent !== null;
+    };
+
+    const deleteSelectedEvent = async () => {
+        const res = await calendarStore.deleteEvent(selectedEvent?.id as string);
+        if (res.success) {
+            handlePreviewClose();
+        }
+    };
+
+    const resetAllStates = () => {
+        handlePreviewClose();
+        columnRangeSelection = null;
+    };
 </script>
 
 <div class="flex h-full min-h-0 min-w-0 flex-col gap-4 overflow-hidden">
@@ -141,7 +172,18 @@
                 class="text-left shadow-lg rounded-full transition-[width] duration-300 ease-out  {columnRangeSelection
                     ? 'justify-start'
                     : ''}"
-                onclick={() => goto('/app/calendar/create')}
+                onclick={() => {
+                    const params = columnRangeSelectionFormated
+                        ? new URLSearchParams({
+                              start: columnRangeSelectionFormated.startTime.toISOString(),
+                              end: columnRangeSelectionFormated.endTime.toISOString(),
+                          })
+                        : '';
+                    resetAllStates();
+                    navigationUtils.gotoWithReturn(
+                        `/app/calendar/create${params ? `?${params}` : ''}`
+                    );
+                }}
             >
                 <Plus size={20} class="shrink-0" />
                 {#if columnRangeSelectionFormated}
@@ -157,32 +199,37 @@
 <NormalBottomSheet
     fitContent
     bind:isOpen={isEventPreviewOpen}
-    onclose={() => (selectedItemId = null)}
+    onclose={() => handlePreviewClose()}
 >
-    <div class="flex flex-col p-4 z-100">
+    <div class="flex flex-col p-4">
         <div class="flex justify-between">
             <div class="flex items-center gap-2">
                 <div
                     class="size-5 rounded-full"
                     style:background-color={selectedEvent?.color}
                 ></div>
-                <span class="font-semibold text-xl">{selectedEvent?.summary}</span>
+                <span class="font-semibold text-xl">{selectedEvent?.title}</span>
             </div>
             <div class="flex items-center">
                 <Button.Root
                     variant="ghost"
                     iconOnly
-                    onclick={() =>
-                        goto(`/app/calendar/edit/event?id=${selectedEvent?.uid}`)}
-                    ><Pencil size={20} /></Button.Root
+                    onclick={() => {
+                        resetAllStates();
+                        navigationUtils.gotoWithReturn(
+                            `/app/calendar/edit/event?id=${selectedEvent?.id}`
+                        );
+                    }}><Pencil size={20} /></Button.Root
                 >
-                <Button.Root variant="ghost" iconOnly><Trash size={20} /></Button.Root>
+                <Button.Root variant="ghost" iconOnly onclick={deleteSelectedEvent}
+                    ><Trash size={20} /></Button.Root
+                >
             </div>
         </div>
         <span class="text-muted-foreground ml-7">
             {formatEventDate(
-                selectedEvent?.dtstart ?? new Date(),
-                selectedEvent?.dtend,
+                selectedEvent?.startDate ?? new Date(),
+                selectedEvent?.endDate ?? new Date(),
                 selectedEvent?.isAllDay ?? false
             )}
         </span>

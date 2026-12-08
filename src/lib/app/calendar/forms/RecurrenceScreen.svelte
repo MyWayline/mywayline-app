@@ -3,22 +3,33 @@
     import * as FlowForm from '#lib/shared/components/FlowForm/index.ts';
     import { DateFormat, formatDate } from '#lib/shared/utils/DateFormatUtils.ts';
     import { getWeekDays } from '#lib/shared/utils/CalendarGridUtils.ts';
-    import { MoveLeft } from '@lucide/svelte';
+    import { ArrowLeft, MoveLeft } from '@lucide/svelte';
+    import DateSelector from '#lib/shared/components/inputs/DateSelector.svelte';
+    import { addYears } from 'date-fns';
     import type { RecurrenceForm } from './models/RecurrenceForm';
 
-    let { values = $bindable() }: { values: FlowForm.FormValues<RecurrenceForm> } =
-        $props();
+    let { values = $bindable() }: FlowForm.FlowFormProps<RecurrenceForm> = $props();
 </script>
 
-<FlowForm.Link back>
-    <Button.Root
-        variant="ghost"
-        class="justify-start px-0 -ml-2 hover:bg-transparent text-foreground"
-    >
-        <MoveLeft class="size-5 mr-2" />
-        <span class="text-xl font-semibold">Recurrence</span>
-    </Button.Root>
-</FlowForm.Link>
+<div class="z-10 flex shrink-0 items-center gap-3">
+    <FlowForm.Link back>
+        <Button.Root
+            variant="ghost"
+            iconOnly
+            class="size-10 shrink-0 rounded-full"
+            aria-label="Go back"
+        >
+            <ArrowLeft class="size-5" />
+        </Button.Root>
+    </FlowForm.Link>
+
+    <div>
+        <h1 class="text-base font-semibold leading-tight">Recurrence</h1>
+        <p class="mt-0.5 text-xs text-muted-foreground">
+            Select how often the event repeatss
+        </p>
+    </div>
+</div>
 <div class="mt-6 flex flex-col">
     <RadioGroup.Root bind:value={values.frequency} class="flex flex-col gap-5">
         <!-- Don't repeat -->
@@ -103,4 +114,55 @@
             </label>
         </div>
     </RadioGroup.Root>
+    {#if values.frequency !== 'none'}
+        <div class="mt-6">
+            <p class="mb-3 text-sm font-medium">Ends</p>
+            <RadioGroup.Root bind:value={values.ending} class="flex flex-col gap-4">
+                <div class="flex items-center space-x-3">
+                    <RadioGroup.Item value="never" id="recurrence-end-never" />
+                    <label
+                        for="recurrence-end-never"
+                        class="text-sm font-medium leading-none cursor-pointer"
+                        >Never</label
+                    >
+                </div>
+                <div class="flex items-center space-x-3">
+                    <RadioGroup.Item value="date" id="recurrence-end-date" />
+                    <label
+                        for="recurrence-end-date"
+                        class="text-sm font-medium leading-none cursor-pointer"
+                        >On date</label
+                    >
+                </div>
+                {#if values.ending === 'date'}
+                    <DateSelector
+                        mode="SINGLE"
+                        viewMode="DAY"
+                        onselect={(date) => (values.untilDate = date)}
+                        startDate={values.untilDate ?? addYears(new Date(), 1)}
+                    />
+                {/if}
+                <div class="flex items-center space-x-3">
+                    <RadioGroup.Item value="count" id="recurrence-end-count" />
+                    <label
+                        for="recurrence-end-count"
+                        class="text-sm font-medium leading-none cursor-pointer flex items-center gap-2"
+                    >
+                        After
+                        <Input.Styled
+                            bind:value={values.count}
+                            appearance="underline"
+                            class="w-8"
+                            inputClass="w-8 text-center font-semibold text-muted-foreground"
+                            type="text"
+                            inputmode="numeric"
+                            maxlength={1}
+                            minlength={1}
+                        />
+                        occurences
+                    </label>
+                </div>
+            </RadioGroup.Root>
+        </div>
+    {/if}
 </div>

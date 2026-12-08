@@ -1,6 +1,5 @@
 <script lang="ts">
     import { getCalendarContext } from '../calendarContext.svelte';
-    import type { ColumnRangeSelection } from '../types/CalendarLayout.types';
 
     let {
         gridColumns,

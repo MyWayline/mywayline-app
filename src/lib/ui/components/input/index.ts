@@ -6,7 +6,7 @@ export type InputProps = {
 } & HTMLInputAttributes;
 
 export interface StyledInputProps extends Omit<InputProps, 'child' | 'size'> {
-    variant?: 'ghost' | 'primary' | 'secondary';
+    variant?: 'ghost' | 'primary' | 'secondary' | 'none';
     appearance?: 'plain' | 'underline';
     size?: 'sm' | 'md' | 'lg';
     label?: string;

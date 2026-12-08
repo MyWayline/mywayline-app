@@ -6,7 +6,6 @@
         isSameDay,
         startOfDay,
         startOfWeek,
-        set,
     } from 'date-fns';
     import { getCalendarContext } from '../calendarContext.svelte';
     import CalendarColumnSidebar from './CalendarColumnSidebar.svelte';
@@ -20,6 +19,7 @@
     import { calendarCalculationUtil } from '../utils/calendarCalculationUtils';
     import CalendarTimeSelection from './CalendarTimeSelection.svelte';
     import { DateFormat, formatDate } from '#lib/shared/utils/DateFormatUtils.ts';
+    import { getContrastColor } from '#lib/shared/utils/MiscUtils.ts';
 
     type Page = { days: TimelineDay[]; allDay: SpanLayout; focus: number | null };
 
@@ -148,7 +148,10 @@
                                     {#snippet child({ props })}
                                         <button {...props}>
                                             <span class="text-xs text-muted-foreground">
-                                                {formatDate(day.date, DateFormat.WEEKDAY_INITIAL)}
+                                                {formatDate(
+                                                    day.date,
+                                                    DateFormat.WEEKDAY_INITIAL
+                                                )}
                                             </span>
                                             <p class="text-lg font-medium">
                                                 {getDate(day.date)}
@@ -181,19 +184,20 @@
                         {/each}
                     </div>
 
-                    {#each allDay.segments as segment (`${segment.item.uid}:${segment.startDay}:${segment.lane}`)}
+                    {#each allDay.segments as segment (`${segment.item.id}:${segment.startDay}:${segment.lane}`)}
                         {@const hidden = !expandAllDayItems && segment.lane > 0}
                         <div
                             class="relative z-10 min-w-0 pt-0.5 flex overflow-hidden rounded-sm transition-opacity duration-200 data-[hidden=true]:pointer-events-none data-[hidden=true]:opacity-0"
                             data-hidden={hidden}
                             aria-hidden={hidden}
+                            style:color={getContrastColor(segment.item.color)}
                             style:background-color={segment.item.color}
                             style:grid-column="{segment.startDay + 1} / {segment.endDay +
                                 2}"
                             style:grid-row={segment.lane + 1}
                         >
                             <span class="truncate px-2 text-xs">
-                                {segment.item.summary}
+                                {segment.item.title}
                             </span>
                         </div>
                     {/each}

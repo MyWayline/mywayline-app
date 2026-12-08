@@ -32,6 +32,7 @@
             {
                 class: 'touch-target-safe ' + (rest.class ?? ''),
                 onclick,
+                disabled,
                 'aria-haspopup': 'dialog',
                 'aria-expanded': state.isOpen,
                 'aria-disabled': disabled,

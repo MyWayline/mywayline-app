@@ -1,3 +1,4 @@
+import type { EventModel } from '#lib/app/calendar/types/EventModels.types.ts';
 import type { ICalItem } from '#lib/shared/types/Calendar.types.ts';
 import type {
     LayoutConfig,
@@ -26,7 +27,7 @@ const MS_PER_HOUR = 3_600_000;
 const MS_PER_DAY = 86_400_000;
 
 const DEFAULT_CONFIG: Required<LayoutConfig> = {
-    hourHeightPx: 60,
+    hourHeightPx: 80,
     minItemHeightPx: 24,
     titleSafeHeightPx: 20,
     stackPeekPx: 8,
@@ -37,55 +38,53 @@ const DEFAULT_CONFIG: Required<LayoutConfig> = {
 
 /** Resolves start date, end date and all-day flag of an event or task */
 const normalizeItem = (
-    item: ICalItem,
+    item: EventModel,
     config: Required<LayoutConfig>
 ): NormalizedItem => {
     let startDate: Date;
     let endDate: Date;
     let isAllDay = item.isAllDay ?? false;
 
-    if (item.type === 'event') {
-        startDate = new Date(item.dtstart);
-        endDate = item.dtend
-            ? new Date(item.dtend)
-            : new Date(
-                  startDate.getTime() + config.defaultEventDurationMinutes * MS_PER_MINUTE
-              );
+    startDate = item.startDate;
+    endDate = item.endDate
+        ? item.endDate
+        : new Date(
+              startDate.getTime() + config.defaultEventDurationMinutes * MS_PER_MINUTE
+          );
 
-        // Timed events lasting 24h or more are shown as all-day
-        if (!item.isAllDay && endDate.getTime() - startDate.getTime() >= MS_PER_DAY) {
-            isAllDay = true;
-        }
-    } else {
-        const baseDate = item.dtstart ?? item.due;
-        const defaultDurationMs = config.defaultTaskDurationMinutes * MS_PER_MINUTE;
-
-        if (!baseDate) {
-            startDate = new Date();
-            endDate = new Date(startDate.getTime() + defaultDurationMs);
-            isAllDay = true;
-        } else {
-            startDate = new Date(baseDate);
-            const due = item.due ? new Date(item.due) : null;
-
-            // Ensure endDate is strictly after startDate
-            endDate =
-                due && due.getTime() > startDate.getTime()
-                    ? due
-                    : new Date(startDate.getTime() + defaultDurationMs);
-        }
-
-        // Tasks at exactly 00:00:00 without an explicit isAllDay flag count as all-day
-        if (
-            item.isAllDay === undefined &&
-            startDate.getHours() === 0 &&
-            startDate.getMinutes() === 0 &&
-            startDate.getSeconds() === 0 &&
-            startDate.getMilliseconds() === 0
-        ) {
-            isAllDay = true;
-        }
+    // Timed events lasting 24h or more are shown as all-day
+    if (!item.isAllDay && endDate.getTime() - startDate.getTime() >= MS_PER_DAY) {
+        isAllDay = true;
     }
+
+    //         const baseDate = item.dtstart ?? item.due;
+    //         const defaultDurationMs = config.defaultTaskDurationMinutes * MS_PER_MINUTE;
+    //
+    //         if (!baseDate) {
+    //             startDate = new Date();
+    //             endDate = new Date(startDate.getTime() + defaultDurationMs);
+    //             isAllDay = true;
+    //         } else {
+    //             startDate = new Date(baseDate);
+    //             const due = item.due ? new Date(item.due) : null;
+    //
+    //             // Ensure endDate is strictly after startDate
+    //             endDate =
+    //                 due && due.getTime() > startDate.getTime()
+    //                     ? due
+    //                     : new Date(startDate.getTime() + defaultDurationMs);
+    //         }
+    //
+    //         // Tasks at exactly 00:00:00 without an explicit isAllDay flag count as all-day
+    //         if (
+    //             item.isAllDay === undefined &&
+    //             startDate.getHours() === 0 &&
+    //             startDate.getMinutes() === 0 &&
+    //             startDate.getSeconds() === 0 &&
+    //             startDate.getMilliseconds() === 0
+    //         ) {
+    //             isAllDay = true;
+    //         }
 
     return { ...item, startDate, endDate, isAllDay };
 };
@@ -270,11 +269,7 @@ const layoutTimelineDay = (
 };
 
 /** Converts raw API items for the week containing all-day header + timeline. */
-const convertItemsForWeek = (
-    date: Date,
-    rawItems: ICalItem[],
-    config?: LayoutConfig
-): WeekLayout => {
+const convertItemsForWeek = (date: Date, rawItems: EventModel[]): WeekLayout => {
     const weekStart = startOfWeek(date);
     const items = rawItems.map((item) => normalizeItem(item, DEFAULT_CONFIG));
 
@@ -295,7 +290,7 @@ const convertItemsForWeek = (
 /**
  * Converts raw API items for the month view. No timelinem just rows
  */
-const convertItemsForMonth = (date: Date, rawItems: ICalItem[]): MonthLayout => {
+const convertItemsForMonth = (date: Date, rawItems: EventModel[]): MonthLayout => {
     const monthStart = startOfMonth(date);
     const items = rawItems.map((item) => normalizeItem(item, DEFAULT_CONFIG));
 

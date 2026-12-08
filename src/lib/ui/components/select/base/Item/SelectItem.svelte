@@ -1,10 +1,9 @@
 <script lang="ts">
-    import { getContext, type Snippet } from 'svelte';
-    import type { HTMLAttributes } from 'svelte/elements';
+    import { getContext } from 'svelte';
     import { mergeProps } from '../../../../utils/merge-props.ts';
     import { withRef } from '../../../../utils/ref-attachment.ts';
     import { focusUtils } from '../../../../utils/focus.ts';
-    import type { SelectState } from '../../index.ts';
+    import type { SelectItemProps, SelectState } from '../../index.ts';
 
     let {
         value = '',
@@ -16,23 +15,7 @@
         index,
         ref = $bindable(),
         ...rest
-    }: {
-        children?: Snippet<[]>;
-        child?: Snippet<
-            [
-                {
-                    props: Record<string, unknown>;
-                    selected: boolean;
-                },
-            ]
-        >;
-        disabled?: boolean;
-        value?: string;
-        closeOnSelect?: boolean;
-        onSelect?: () => void;
-        index?: number;
-        ref?: HTMLDivElement;
-    } & HTMLAttributes<HTMLDivElement> = $props();
+    }: SelectItemProps = $props();
 
     const state = getContext<SelectState>('SELECT_ROOT');
 

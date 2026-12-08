@@ -4,33 +4,151 @@ export type ClientOptions = {
     baseUrl: 'http://api.mywayline.com/api' | (string & {});
 };
 
+export type SavedLocationRequest = {
+    /**
+     * The name of the saved location
+     */
+    name: string;
+    /**
+     * The description of the saved location
+     */
+    description?: string;
+    /**
+     * The color of the saved location
+     */
+    color?: string;
+    /**
+     * Indicates if the saved location is the user's home
+     */
+    isHome?: boolean;
+    /**
+     * The latitude of the saved location
+     */
+    latitude: number;
+    /**
+     * The longitude of the saved location
+     */
+    longitude: number;
+};
+
+export type SavedLocationResponse = {
+    /**
+     * The ID of the saved location.
+     */
+    id: string;
+    /**
+     * The user ID associated with the saved location.
+     */
+    userId: string;
+    /**
+     * The name of the saved location.
+     */
+    name: string;
+    /**
+     * The description of the saved location.
+     */
+    description: string;
+    /**
+     * The color associated with the saved location.
+     */
+    color: string;
+    /**
+     * Indicates whether the saved location is marked as home.
+     */
+    isHome: boolean;
+    /**
+     * The latitude coordinate of the saved location.
+     */
+    latitude: number;
+    /**
+     * The longitude coordinate of the saved location.
+     */
+    longitude: number;
+};
+
 export type LogUpdateRequest = {
+    /**
+     * Whether to log start-up related information.
+     */
     startup?: boolean;
+    /**
+     * Whether to log requests.
+     */
     requests?: boolean;
+    /**
+     * Whether to log info messages.
+     */
     info?: boolean;
+    /**
+     * Whether to log debug messages.
+     */
     debug?: boolean;
+    /**
+     * Whether to log exceptions.
+     */
     exceptions?: boolean;
 };
 
 export type LogStatusResponse = {
-    startup?: boolean;
-    requests?: boolean;
-    info?: boolean;
-    debug?: boolean;
-    exceptions?: boolean;
+    /**
+     * Whether startup logging is enabled.
+     */
+    startup: boolean;
+    /**
+     * Whether request logging is enabled.
+     */
+    requests: boolean;
+    /**
+     * Whether info logging is enabled.
+     */
+    info: boolean;
+    /**
+     * Whether debug logging is enabled.
+     */
+    debug: boolean;
+    /**
+     * Whether exception logging is enabled.
+     */
+    exceptions: boolean;
 };
 
 export type EventRequest = {
+    /**
+     * The ID of the calendar from which the event originates.
+     */
+    originCalendarId: string;
+    /**
+     * The title of the event.
+     */
     title: string;
+    /**
+     * The description of the event.
+     */
     description: string;
+    /**
+     * The start time of the event.
+     */
     startTime: string;
+    /**
+     * The end time of the event.
+     */
     endTime: string;
-    isAllDay?: boolean;
+    /**
+     * Whether the event is all-day.
+     */
+    isAllDay?: boolean | null;
+    /**
+     * The recurrence rule for the event. Requires frequency and either COUNT or UNTIL to be set, but not both.
+     */
     recurrenceRule?: Recurrence;
-    color?: string;
-    exDates?: Array<string>;
-    validTimeRange?: boolean;
-    validRecurrenceRule?: boolean;
+    /**
+     * The color of the event. Leave it null if it should inherit the color from the origin calendar.
+     */
+    color?: string | null;
+    /**
+     * The dates to exclude from the event.
+     */
+    exDates?: Array<string> | null;
 };
 
 export type Recurrence = {
@@ -40,49 +158,139 @@ export type Recurrence = {
     until?: string;
     byDay?: Array<'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'>;
     bySetPos?: Array<number>;
-    validBySetPos?: boolean;
 };
 
 export type EventResponse = {
-    id?: string;
-    title?: string;
-    description?: string;
-    startTime?: string;
-    endTime?: string;
-    isAllDay?: boolean;
-    recurrenceRule?: Recurrence;
+    /**
+     * The ID of the event.
+     */
+    id: string;
+    /**
+     * The ID of the user who owns the event.
+     */
+    userId: string;
+    /**
+     * The ID of the origin calendar.
+     */
+    originCalendarId: string;
+    /**
+     * The title of the event.
+     */
+    title: string;
+    /**
+     * The description of the event.
+     */
+    description: string;
+    /**
+     * The color of the event. May be null, meaning it should inherit the color from the origin calendar.
+     */
     color?: string;
+    /**
+     * The start time of the event.
+     */
+    startTime: string;
+    /**
+     * The end time of the event.
+     */
+    endTime: string;
+    /**
+     * Whether the event is all-day.
+     */
+    isAllDay?: boolean;
+    /**
+     * The recurrence rule for the event.
+     */
+    recurrenceRule?: string;
+    /**
+     * The dates to exclude from the event.
+     */
     exDates?: Array<string>;
 };
 
 export type ChangePasswordRequest = {
-    currentPassword?: string;
+    /**
+     * The current password of the user. If the user previously logged in with a provider, this field may be null.
+     */
+    currentPassword?: string | null;
+    /**
+     * The new password of the user.
+     */
     newPassword: string;
 };
 
-export type SyncedCalendarResponse = {
-    id?: string;
-    provider?: 'GOOGLE';
-    name?: string;
-    syncDirection?: 'DISABLED' | 'APP_TO_PROVIDER' | 'PROVIDER_TO_APP' | 'BIDIRECTIONAL';
+export type CalendarResponse = {
+    /**
+     * The ID of the synced calendar.
+     */
+    id: string;
+    /**
+     * The name of the synced calendar.
+     */
+    name: string;
+    /**
+     * The color of the synced calendar.
+     */
+    color: string;
+    /**
+     * Whether the synced calendar is internal to the application.
+     */
+    internalCalendar: boolean;
+    /**
+     * The sync direction of the synced calendar.
+     */
+    syncDirection: 'DISABLED' | 'APP_TO_PROVIDER' | 'PROVIDER_TO_APP' | 'BIDIRECTIONAL';
+    /**
+     * Nullable information about the sync status of the calendar.
+     */
+    syncDetails?: SyncDetails;
+};
+
+export type SyncDetails = {
+    /**
+     * The identity provider of the synced calendar.
+     */
+    provider?: 'LOCAL' | 'GOOGLE';
+    /**
+     * The last sync time of the synced calendar.
+     */
     lastSyncTime?: string;
 };
 
 export type CreateCalendarSyncRequest = {
-    code: string;
-    redirectUri?: string;
+    /**
+     * The authorization code from the OAuth2 flow.
+     */
+    code?: string | null;
+    /**
+     * The redirect URI for the OAuth2 flow.
+     */
+    redirectUri?: string | null;
+    /**
+     * The refresh token for the OAuth2 flow.
+     */
+    refreshToken?: string | null;
 };
 
 export type UpdateCalendarSyncDirectionRequest = {
+    /**
+     * The new calendar sync direction.
+     */
     syncDirection: 'DISABLED' | 'APP_TO_PROVIDER' | 'PROVIDER_TO_APP' | 'BIDIRECTIONAL';
 };
 
 export type UserRegisterRequest = {
+    /**
+     * Username of the new user.
+     */
     username: string;
+    /**
+     * Email of the new user.
+     */
     email: string;
+    /**
+     * Password of the new user.
+     */
     password: string;
-    usernameValid?: boolean;
-    passwordValid?: boolean;
 };
 
 export type UserKeys = {
@@ -90,21 +298,122 @@ export type UserKeys = {
     refreshToken?: string;
 };
 
+export type RefreshTokenRequest = {
+    /**
+     * The refresh token assigned to the user.
+     */
+    refreshToken: string;
+};
+
 export type UserLoginRequest = {
+    /**
+     * The email of the user.
+     */
     email?: string;
+    /**
+     * The password of the user.
+     */
     password?: string;
 };
 
 export type GoogleAuthRequest = {
+    /**
+     * The ID token from Google authentication.
+     */
     idToken: string;
 };
 
-export type UserDetailsResponse = {
-    id?: string;
-    username?: string;
-    email?: string;
-    createdAt?: string;
+export type IdentityResponse = {
+    /**
+     * The ID of the user.
+     */
+    userId: string;
+    /**
+     * The identity provider.
+     */
+    identityProvider: 'LOCAL' | 'GOOGLE';
+    /**
+     * The date and time the identity was created.
+     */
+    createdAt: string;
 };
+
+export type UserResponse = {
+    /**
+     * The ID of the user.
+     */
+    id: string;
+    /**
+     * The username of the user.
+     */
+    username: string;
+    /**
+     * The email of the user.
+     */
+    email: string;
+    /**
+     * The creation time of the user.
+     */
+    createdAt: string;
+    /**
+     * The list of calendar connection providers) associated with the user.
+     */
+    calendarConnectionProviders: Array<'LOCAL' | 'GOOGLE'>;
+};
+
+export type DeleteSavedLocationData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/map/saved-locations/{id}';
+};
+
+export type DeleteSavedLocationResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteSavedLocationResponse = DeleteSavedLocationResponses[keyof DeleteSavedLocationResponses];
+
+export type GetSavedLocationByIdData = {
+    body?: never;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/map/saved-locations/{id}';
+};
+
+export type GetSavedLocationByIdResponses = {
+    /**
+     * OK
+     */
+    200: SavedLocationResponse;
+};
+
+export type GetSavedLocationByIdResponse = GetSavedLocationByIdResponses[keyof GetSavedLocationByIdResponses];
+
+export type UpdateSavedLocationData = {
+    body: SavedLocationRequest;
+    path: {
+        id: string;
+    };
+    query?: never;
+    url: '/map/saved-locations/{id}';
+};
+
+export type UpdateSavedLocationResponses = {
+    /**
+     * OK
+     */
+    200: SavedLocationResponse;
+};
+
+export type UpdateSavedLocationResponse = UpdateSavedLocationResponses[keyof UpdateSavedLocationResponses];
 
 export type UpdateLogStatusData = {
     body: LogUpdateRequest;
@@ -233,23 +542,79 @@ export type ChangePasswordResponses = {
     200: unknown;
 };
 
-export type CreateWaylineCalendarData = {
+export type GetSavedLocationsData = {
     body?: never;
-    path: {
-        provider: 'GOOGLE';
-    };
+    path?: never;
     query?: never;
-    url: '/calendar/{provider}/wayline-calendar';
+    url: '/map/saved-locations';
 };
 
-export type CreateWaylineCalendarResponses = {
+export type GetSavedLocationsResponses = {
     /**
      * OK
      */
-    200: SyncedCalendarResponse;
+    200: Array<SavedLocationResponse>;
 };
 
-export type CreateWaylineCalendarResponse = CreateWaylineCalendarResponses[keyof CreateWaylineCalendarResponses];
+export type GetSavedLocationsResponse = GetSavedLocationsResponses[keyof GetSavedLocationsResponses];
+
+export type CreateSavedLocationData = {
+    body: SavedLocationRequest;
+    path?: never;
+    query?: never;
+    url: '/map/saved-locations';
+};
+
+export type CreateSavedLocationResponses = {
+    /**
+     * Created
+     */
+    201: SavedLocationResponse;
+};
+
+export type CreateSavedLocationResponse = CreateSavedLocationResponses[keyof CreateSavedLocationResponses];
+
+export type DeleteWaylineCalendarData = {
+    body?: never;
+    path: {
+        /**
+         * The calendar provider from which the MyWayline calendar should be deleted
+         */
+        provider: 'GOOGLE';
+    };
+    query?: never;
+    url: '/calendar/{provider}/mywayline-calendar';
+};
+
+export type DeleteWaylineCalendarResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteWaylineCalendarResponse = DeleteWaylineCalendarResponses[keyof DeleteWaylineCalendarResponses];
+
+export type CreateMyWaylineCalendarData = {
+    body?: never;
+    path: {
+        /**
+         * The calendar provider for which the MyWayline calendar should be created.
+         */
+        provider: 'GOOGLE';
+    };
+    query?: never;
+    url: '/calendar/{provider}/mywayline-calendar';
+};
+
+export type CreateMyWaylineCalendarResponses = {
+    /**
+     * OK
+     */
+    200: CalendarResponse;
+};
+
+export type CreateMyWaylineCalendarResponse = CreateMyWaylineCalendarResponses[keyof CreateMyWaylineCalendarResponses];
 
 export type LinkAccountData = {
     body: CreateCalendarSyncRequest;
@@ -272,10 +637,13 @@ export type LinkAccountResponse = LinkAccountResponses[keyof LinkAccountResponse
 export type UpdateDirectionData = {
     body: UpdateCalendarSyncDirectionRequest;
     path: {
-        syncedCalendarId: string;
+        /**
+         * The ID of the synced calendar for which the sync direction should be updated.
+         */
+        calendarId: string;
     };
     query?: never;
-    url: '/calendar/synced/{syncedCalendarId}/direction';
+    url: '/calendar/synced/{calendarId}/direction';
 };
 
 export type UpdateDirectionResponses = {
@@ -336,10 +704,7 @@ export type RegisterUserResponses = {
 export type RegisterUserResponse = RegisterUserResponses[keyof RegisterUserResponses];
 
 export type RefreshTokenData = {
-    body?: never;
-    headers: {
-        Authorization: string;
-    };
+    body: RefreshTokenRequest;
     path?: never;
     query?: never;
     url: '/auth/refresh';
@@ -355,10 +720,7 @@ export type RefreshTokenResponses = {
 export type RefreshTokenResponse = RefreshTokenResponses[keyof RefreshTokenResponses];
 
 export type LogoutUserData = {
-    body?: never;
-    headers: {
-        Authorization: string;
-    };
+    body: RefreshTokenRequest;
     path?: never;
     query?: never;
     url: '/auth/logout';
@@ -405,6 +767,22 @@ export type LogInWithGoogleResponses = {
 
 export type LogInWithGoogleResponse = LogInWithGoogleResponses[keyof LogInWithGoogleResponses];
 
+export type GetUserIdentitiesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/user/identities';
+};
+
+export type GetUserIdentitiesResponses = {
+    /**
+     * OK
+     */
+    200: Array<IdentityResponse>;
+};
+
+export type GetUserIdentitiesResponse = GetUserIdentitiesResponses[keyof GetUserIdentitiesResponses];
+
 export type GetUserDetailsData = {
     body?: never;
     path?: never;
@@ -416,7 +794,7 @@ export type GetUserDetailsResponses = {
     /**
      * OK
      */
-    200: UserDetailsResponse;
+    200: UserResponse;
 };
 
 export type GetUserDetailsResponse = GetUserDetailsResponses[keyof GetUserDetailsResponses];
@@ -437,29 +815,63 @@ export type GetLogStatusResponses = {
 
 export type GetLogStatusResponse = GetLogStatusResponses[keyof GetLogStatusResponses];
 
-export type GetSyncedCalendarsData = {
+export type GetCalendarsData = {
     body?: never;
     path?: never;
     query?: never;
-    url: '/calendar/synced';
+    url: '/calendar/calendars';
 };
 
-export type GetSyncedCalendarsResponses = {
+export type GetCalendarsResponses = {
     /**
      * OK
      */
-    200: Array<SyncedCalendarResponse>;
+    200: Array<CalendarResponse>;
 };
 
-export type GetSyncedCalendarsResponse = GetSyncedCalendarsResponses[keyof GetSyncedCalendarsResponses];
+export type GetCalendarsResponse = GetCalendarsResponses[keyof GetCalendarsResponses];
+
+export type DeleteAllEventsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * The ID of the origin calendar to delete events from.
+         */
+        originCalendarId?: string;
+    };
+    url: '/calendar/all';
+};
+
+export type DeleteAllEventsResponses = {
+    /**
+     * No Content
+     */
+    204: void;
+};
+
+export type DeleteAllEventsResponse = DeleteAllEventsResponses[keyof DeleteAllEventsResponses];
 
 export type GetAllEventsData = {
     body?: never;
     path?: never;
     query?: {
+        /**
+         * The start time of the range to fetch.
+         */
         startTime?: string;
+        /**
+         * The end time of the range to fetch.
+         */
         endTime?: string;
+        /**
+         * The title of the event to fetch, which is case-insensitive.
+         */
         title?: string;
+        /**
+         * The ID of the origin calendar to fetch events from.
+         */
+        originCalendarIds?: Array<string>;
     };
     url: '/calendar/all';
 };
@@ -476,6 +888,9 @@ export type GetAllEventsResponse = GetAllEventsResponses[keyof GetAllEventsRespo
 export type UnlinkAccountData = {
     body?: never;
     path: {
+        /**
+         * The calendar provider to unlink.
+         */
         provider: 'GOOGLE';
     };
     query?: never;
@@ -492,10 +907,7 @@ export type UnlinkAccountResponses = {
 export type UnlinkAccountResponse = UnlinkAccountResponses[keyof UnlinkAccountResponses];
 
 export type DeleteUserData = {
-    body?: never;
-    headers: {
-        Authorization: string;
-    };
+    body: RefreshTokenRequest;
     path?: never;
     query?: never;
     url: '/auth/delete';
