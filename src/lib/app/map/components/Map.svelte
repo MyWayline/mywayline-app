@@ -8,7 +8,8 @@
     import type { AddressFeature } from '#lib/shared/types/Address.types.ts';
     import { geolocationService } from '#lib/shared/services/geolocation.service.ts';
     import { Button } from '#lib';
-    import { Locate, LocateFixed, Minus, Plus } from '@lucide/svelte';
+    import { Locate, LocateFixed, MapPinned, Minus, Plus } from '@lucide/svelte';
+    import { navigationUtils } from '#lib/shared/utils/Navigation.ts';
 
     let {
         enableSearchBar = false,
@@ -17,6 +18,7 @@
         onsearchselect,
         showUserLocation = true,
         zoomUserLocationAtStart = true,
+        savedlocationLink = false,
     }: {
         enableSearchBar?: boolean;
         map?: Map | null;
@@ -24,6 +26,7 @@
         zoomUserLocationAtStart?: boolean;
         children?: Snippet<[]>;
         onsearchselect?: (feature: AddressFeature) => void;
+        savedlocationLink?: boolean;
     } = $props();
 
     const defaultStyles = {
@@ -232,6 +235,18 @@
                         <Locate />
                     {/if}
                 </Button.Root>
+
+                {#if savedlocationLink}
+                    <Button.Root
+                        iconOnly
+                        variant="white"
+                        class="rounded-lg shadow-md"
+                        onclick={() =>
+                            navigationUtils.gotoWithReturn('/app/savedlocations')}
+                    >
+                        <MapPinned />
+                    </Button.Root>
+                {/if}
             </div>
         </div>
     </div>

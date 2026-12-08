@@ -199,7 +199,7 @@ class CalendarStore {
             start: startOfWeek(addMonths(startOfMonth(date), -2)).getTime(),
             end: endOfWeek(addMonths(endOfMonth(date), 2)).getTime(),
         };
-        console.log('Hi');
+
         // Checks if a range for a calendar was already loaded
         // If yes, don't add it
         const calendarIdsToLoad = [...this.#visibleCalendarIds].filter((calendarId) => {

@@ -12,7 +12,6 @@
 
     let form = new SavedLocationForm({
         name: location.name,
-        description: location.description,
         color: location.color,
         lat: location.lat,
         long: location.lng,

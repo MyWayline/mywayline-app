@@ -10,10 +10,6 @@ export type SavedLocationRequest = {
      */
     name: string;
     /**
-     * The description of the saved location
-     */
-    description?: string;
-    /**
      * The color of the saved location
      */
     color?: string;
@@ -44,10 +40,6 @@ export type SavedLocationResponse = {
      * The name of the saved location.
      */
     name: string;
-    /**
-     * The description of the saved location.
-     */
-    description: string;
     /**
      * The color associated with the saved location.
      */

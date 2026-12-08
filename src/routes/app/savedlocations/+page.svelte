@@ -85,11 +85,7 @@
                     </div>
                     <div class="min-w-0">
                         <p class="truncate font-medium">{location.name}</p>
-                        <p class="truncate text-sm text-muted-foreground">
-                            {isStringEmpty(location.description)
-                                ? 'No description'
-                                : location.description}
-                        </p>
+                        <p class="truncate text-sm text-muted-foreground">TEMP</p>
                     </div>
                 </div>
                 <Menu.Root>

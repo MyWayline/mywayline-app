@@ -155,7 +155,6 @@ const mapEvents = (object: EventResponse): EventModel => {
 };
 
 const mapCalendars = (object: CalendarResponse): CalendarModel => {
-    console.log(object);
     return {
         id: object.id,
         name: object.name,

@@ -48,7 +48,7 @@ export const userStore = {
             email: data.email as string,
             isGoogleLinked: data.calendarConnectionProviders.includes('GOOGLE'),
         };
-        console.log(userData);
+
         isLoggedIn = true;
         return true;
     },

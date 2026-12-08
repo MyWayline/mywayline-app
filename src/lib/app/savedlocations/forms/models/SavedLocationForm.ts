@@ -6,7 +6,6 @@ import type { SavedLocationRequest } from '#lib/api/generated/types.gen.ts';
 
 export const savedLocationFormSchema = z.object({
     name: z.string().trim().min(1, 'Enter a name'),
-    description: z.string().trim(),
     color: z.string().regex(/^#[0-9A-Fa-f]{6}$/, 'Choose a valid color'),
     isHome: z.boolean(),
     lat: z
@@ -28,7 +27,6 @@ export class SavedLocationForm extends FlowForm.FormBase<
     protected defaults(): SavedLocationValues {
         return {
             name: '',
-            description: '',
             color: '#4285F4',
             isHome: false,
             long: 13.055,
@@ -50,7 +48,6 @@ export class SavedLocationForm extends FlowForm.FormBase<
     public toRequest(): SavedLocationRequest {
         return {
             name: this.values.name,
-            description: this.values.description,
             color: this.values.color,
             latitude: this.values.lat,
             longitude: this.values.long,

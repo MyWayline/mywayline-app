@@ -7,4 +7,7 @@ export const variables = defineEnvVars({
     ADDRESS_SERVER_URL: {
         public: true,
     },
+    MAP_WS_URL: {
+        public: true,
+    },
 });

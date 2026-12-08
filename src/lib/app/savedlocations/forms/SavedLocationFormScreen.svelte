@@ -101,15 +101,4 @@
         <Switch.Root bind:checked={values.isHome} id="home-switch" size="md"
         ></Switch.Root>
     </div>
-    <hr class="bg-muted h-0.5 border-none rounded-full" />
-    <div class="flex justify-between items-center">
-        <TextAlignStart class="text-muted-foreground" size={20} />
-
-        <Input.Styled
-            variant="none"
-            class="h-6"
-            bind:value={values.description}
-            placeholder="Notes..."
-        />
-    </div>
 </div>

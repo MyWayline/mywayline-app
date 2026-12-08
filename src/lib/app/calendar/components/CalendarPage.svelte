@@ -106,23 +106,15 @@
 
     let isEventPreviewOpen = $state(false);
     let selectedEvent: null | EventModel = $state(null);
-    let eventPreviewCloseTimeout: ReturnType<typeof setTimeout>;
 
     const handlePreviewClose = () => {
         isEventPreviewOpen = false;
 
-        clearTimeout(eventPreviewCloseTimeout);
-
-        // Delete at after sheet is down
-        eventPreviewCloseTimeout = setTimeout(() => {
-            selectedEvent = null;
-            selectedItemId = null;
-        }, 600);
+        selectedEvent = null;
+        selectedItemId = null;
     };
 
     const openEventPreview = (id: string) => {
-        clearTimeout(eventPreviewCloseTimeout);
-
         selectedItemId = id;
         selectedEvent =
             calendarStore.visibleEvents.find((item) => item.id === id) ?? null;
@@ -140,6 +132,8 @@
         handlePreviewClose();
         columnRangeSelection = null;
     };
+
+    $inspect(selectedEvent);
 </script>
 
 <div class="flex h-full min-h-0 min-w-0 flex-col gap-4 overflow-hidden">
@@ -199,7 +193,7 @@
 <NormalBottomSheet
     fitContent
     bind:isOpen={isEventPreviewOpen}
-    onclose={() => handlePreviewClose()}
+    onclosefinish={() => handlePreviewClose()}
 >
     <div class="flex flex-col p-4">
         <div class="flex justify-between">
@@ -215,10 +209,10 @@
                     variant="ghost"
                     iconOnly
                     onclick={() => {
-                        resetAllStates();
                         navigationUtils.gotoWithReturn(
                             `/app/calendar/edit/event?id=${selectedEvent?.id}`
                         );
+                        resetAllStates();
                     }}><Pencil size={20} /></Button.Root
                 >
                 <Button.Root variant="ghost" iconOnly onclick={deleteSelectedEvent}
